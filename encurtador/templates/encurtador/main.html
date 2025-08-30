@@ -1,0 +1,29 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <title>Encurtador URL</title>
+</head>
+<body>
+    <div class="container">
+        <div class="formulario">
+            <h1>Encurtador URL</h1>
+            <form method="post">
+                {% csrf_token %}
+                <input type="text" name="get_url" placeholder="Insira uma URL" autocomplete="off" required>
+                <button type="submit">Encurtar</button>
+            </form>
+
+            {% if url_curta %}
+            <div class="url-encurtado">
+                <p>URL longa: <a href="{{url_longa}}">{{url_longa}}</a></p>
+                <p>URL encurtada: <a href="{{url_curta}}" target="_blank" rel="noopener noreferrer">{{url_curta}}</a></p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

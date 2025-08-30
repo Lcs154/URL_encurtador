@@ -1,0 +1,132 @@
+Comando usados:
+# cria o ambiente virtual
+- python -m venv nomedoambiente
+
+# ativa o ambiente
+- nomedoambiente\Scripts\activate
+# ou (usando MSYS64)
+- nomedoambiente\bin\activate
+
+# Em seguida instale o django
+- pip install django
+Para checar se foi instalado com sucesso digite:
+- pip list
+
+# Cria a base do projeto DJANGO (deve ser usado dentro de um ambiente virtual)
+- django-admin startproject nome_do_projeto
+- django-admin startproject nome_do_projeto . # cria um manage.py por fora do projeto
+
+# Cria um app, serve para iniciar um novo projeto Django, é basicamente um script para gerir um site  
+- python manage.py startapp nome_da_app
+
+# registra a app
+- Abra o settings.py da pasta controle_gastos e procure pela lista INSTALLED_APPS, insira uma string com o nome da app e ponha uma virgula após a string (ex:'contas',)
+
+# cria um banco de dados (db.sqlite3 -> já está configurado na engine, pode ser alterado no settings.py)
+- python manage.py migrate
+
+# abre um localhost
+- python manage.py runserver
+
+# cria um super usuario para logar no backend
+- python manage.py createsuperuser
+Para logar como um super usuário (basicamente um admin):
+- não é necessário um email real
+- no url do site coloque /admin como caminho
+- use o login criado no python (ex. Username -> lucas e Senha Help1967)
+
+# LEMBRANDO!!! TUDO ISSO DEVE SER FEITO DENTRO DO TERMINAL DE COMANDO COM O USO DO AMBIENTE VIRTUAL ATIVO #
+
+# ALGUMAS ANOTAÇÕES
+# partindo para a criação das views # 
+Para criar uma view, será necessário:
+- criar a view dentro de view.py (o nome do método será o mesmo que será passado como path)
+- dentro de urls.py, deve ser importado onde está a view e em seguida o nome do caminho
+
+Agora usando templates:
+- deve ser criado uma pasta chamada templates dentro da app;
+- em seguida criar outra pasta com o mesmo nome da app
+- e por fim criar as templates.html
+- passe como argumento para return render(nome_da_app/nome_do_template.html)
+
+
+# Models
+# É responsável pela comunicação da aplicação com o banco de dados #
+
+# Tipos de field https://docs.djangoproject.com/pt-br/5.1/ref/models/instances/
+# note que a versão do Django era 5.1
+
+Vê todos os tipos de alteração feitas no models.py:
+# cria um arquivo dentro da pasta migrations que descreve como o banco de dados será feito (só modela, como ficará)
+- python manage.py makemigrations
+
+# realmente aplica a tabela dentro do banco
+- python manage.py migrate
+
+Como saber se está funcionando?:
+- va para o arquivo admin.py e importe o model
+para isso faça:
+- from .models import nomedaclasse
+- admin.site.register(nomedaclasse)
+- em seguida rode o server
+Como atualiza uma tabela?:
+- apenas altere a tabela, faço makemigrations e dps faça o migrate
+
+Como resolver o "problema" de nome da "class object(x)" no site?:
+- defina um método "def __str__(self):" e retorne o nome do valor que desejar
+
+verbose:
+class Meta: # renomeia o nome da tabela com o nome que vc achar adequado(nesse caso é um plural msm)
+      verbose_name_plural = 'Transacoes'
+# CRUD do site#
+# Começando do 0 e reaproveitando o BD, dentro de views.py:
+Foi:
+- importado a tabela Transacao do models.py (a estrutura do BD)
+- criado um método para representar as transações registradas pelo BD
+
+Dentro de urls.py:
+- foi passado a importação do novo template (listagem.html) e adicionado o caminho url do template
+
+# listagem.html
+# mesmo passo a passo de sempre com um loop para iterar o dicionario "data"
+
+
+# CUSTOMIZACAO CSS, imagens ou até mesmo arquivos JS #
+Dentro de settings.py:
+- 1° importe a biblioteca os
+- 2° desça até a variavel STATIC_URL
+- 3° crie uma variavel STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles') 
+# BASE_DIR -> é o caminho da pasta raiz do projeto
+
+- 4° crie outra variavel STATICFILES_DIRS = [ os.path.join(BASE_DIR, 'static') ] 
+# configura o diretório da pasta static para a pasta raiz do projeto
+
+- 5° crie a pasta static na raiz do projeto e em seguida crie o arquivo.css (pode ser criado uma pasta css dentro da pasta static, caso queira separar arquivos css e JS)
+
+Agora na pasta templates dentro do arquivo.html no topo do codigo coloque:
+- . {% load static %}
+Na hora de linkar com a pasta use:
+- <link rel="stylesheet" href="{% static 'nome_do_arquivo' %}">
+
+Caso tenha uma pasta para os arquivos.css use:
+- <link rel="stylesheet" href="{% static 'nome_da_pasta/nome_do_arquivo' %}">
+
+resumo:
+- 1° dentro de settings.py
+
+# import os
+
+# STATIC_URL = 'assets/' # não muda nada ser static
+# STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
+# STATICFILES_DIRS = [
+#     os.path.join(BASE_DIR,'static')
+# ]
+
+- 2° crie a pasta na raiz chamada static
+- 3° {% load static %}
+- 4° <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+# OBS o mesmo funciona para Imagens, processo igual, de preferencia crie uma pasta com o nome de imagens ou images
+
+# <!-- Protege o formulário de ataques invasivos (evita que alguem invada o formulário e altere informações) -->
+#    {% csrf_token %}
